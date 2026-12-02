@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terarisen - Presensi PKL RSUP Raja Ahmad Tabib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        video { transform: scaleX(-1); }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white max-w-md w-full rounded-2xl shadow-lg overflow-hidden">
+        <!-- Header Aplikasi Terarisen -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white text-center">
+            <h1 class="text-2xl font-extrabold tracking-wide">TERARISEN</h1>
+            <p class="text-blue-100 text-xs uppercase tracking-wider mt-0.5">Presensi PKL • RSUP Raja Ahmad Tabib</p>
+            <p class="text-white/90 text-sm mt-2 bg-white/10 inline-block px-3 py-1 rounded-full" id="tanggal-sekarang">
+                Memuat tanggal...
+            </p>
+        </div>
+
+        <!-- HALAMAN 1: FORM & KAMERA PRESENSI -->
+        <div id="halaman-form" class="p-6 space-y-4">
+            
+            <!-- Pilih Nama Siswa -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Siswa</label>
+                <select id="nama-siswa" onchange="perbaruiStatusTombol()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- Pilih Nama Kamu --</option>
+                    <option value="Muhammad Faishal">Muhammad Faishal</option>
+                    <option value="Andi Pratama">Andi Pratama</option>
+                    <option value="Budi Santoso">Budi Santoso</option>
+                    <option value="Citra Lestari">Citra Lestari</option>
+                    <!-- Tambahkan nama teman PKL lainnya di sini -->
+                </select>
+            </div>
+
+            <!-- Pilih Jurusan Siswa -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Jurusan</label>
+                <select id="jurusan-siswa" onchange="perbaruiStatusTombol()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- Pilih Jurusan --</option>
+                    <option value="Teknik Komputer dan Jaringan (TKJ)">Teknik Komputer dan Jaringan (TKJ)</option>
+                    <option value="Rekayasa Perangkat Lunak (RPL)">Rekayasa Perangkat Lunak (RPL)</option>
+                </select>
+            </div>
+
+            <!-- Pilih Jenis Absen -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Jenis Absen / Kehadiran</label>
+                <select id="jenis-absen" onchange="saatJenisAbsenBerubah()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- Pilih Jenis Absen --</option>
+                    <option value="Absen Datang">Absen Datang</option>
+                    <option value="Absen Pulang">Absen Pulang</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Alpha">Alpha</option>
+                </select>
+            </div>
+
+            <!-- Status GPS Kawasan -->
+            <div id="kotak-gps" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between transition-colors">
+                <div>
+                    <p class="text-xs text-slate-500 font-semibold">STATUS AREA (GPS)</p>
+                    <p id="status-gps" class="text-sm font-semibold text-amber-600 mt-0.5">Mencari titik lokasi...</p>
+                    <p id="detail-jarak" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="cekLokasi()" class="text-xs bg-blue-100 text-blue-700 px-3 py-2 rounded-lg font-semibold hover:bg-blue-200 shrink-0">
+                    Refresh GPS
+                </button>
+            </div>
+
+            <!-- Area Kamera Selfie -->
+            <div id="kotak-kamera" class="relative bg-slate-900 rounded-xl overflow-hidden aspect-[4/3] flex items-center justify-center">
+                <video id="kamera" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <canvas id="kanvas" class="hidden"></canvas>
+                
+                <div id="status-wajah" class="absolute bottom-3 bg-black/75 text-white text-xs font-medium px-3.5 py-1.5 rounded-full">
+                    Menyiapkan kamera...
+                </div>
+            </div>
+
+            <!-- Info saat memilih Sakit -->
+            <div id="info-sakit" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800">
+                Mode <strong>Sakit</strong> dipilih: validasi GPS kawasan dan deteksi wajah kamera dilewati.
+            </div>
+
+            <!-- Info saat memilih Alpha -->
+            <div id="info-alpha" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-800">
+                Mode <strong>Alpha</strong> dipilih: hanya mencatat <strong>Nama</strong>, <strong>Jurusan</strong>, dan <strong>Waktu/Tanggal Alpha</strong> tanpa foto dan lokasi.
+            </div>
+
+            <!-- Tombol Absen -->
+            <button id="btn-absen" onclick="ambilFotoDanKirim()" disabled class="w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl transition duration-200 cursor-not-allowed">
+                Lengkapi Data, GPS & Wajah
+            </button>
+
+            <!-- Pesan Error / Status -->
+            <div id="pesan-hasil" class="hidden text-center text-sm font-semibold p-3 rounded-xl"></div>
+
+        </div>
+
+        <!-- HALAMAN 2: TAMPILAN RINGKASAN SETELAH KIRIM PRESENSI -->
+        <div id="halaman-ringkasan" class="hidden p-6 space-y-4">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-center">
+                <p id="judul-ringkasan" class="text-emerald-700 font-bold text-base">✅ Data Presensi Berhasil Dikirim</p>
+                <p id="subjudul-ringkasan" class="text-emerald-600 text-xs mt-0.5">Data telah direkam ke sistem Terarisen</p>
+            </div>
+
+            <!-- Preview Foto Selfie (hanya tampil jika ada foto) -->
+            <div id="wadah-foto-ringkasan" class="flex justify-center">
+                <img id="ringkasan-foto" src="" alt="Foto Selfie Presensi" class="w-40 h-32 object-cover rounded-xl border border-slate-200 shadow-sm">
+            </div>
+
+            <!-- Keterangan Detail Presensi -->
+            <div id="detail-ringkasan-umum" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Waktu</span>
+                    <span id="r-waktu" class="text-slate-800 font-semibold text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Nama Siswa</span>
+                    <span id="r-nama" class="text-slate-800 font-semibold text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Jurusan</span>
+                    <span id="r-jurusan" class="text-slate-800 font-semibold text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Jenis Absen</span>
+                    <span id="r-jenis" class="text-blue-700 font-bold text-right">-</span>
+                </div>
+                <div id="baris-koordinat" class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Koordinat GPS</span>
+                    <span id="r-koordinat" class="text-slate-800 font-semibold text-right break-all">-</span>
+                </div>
+                <div id="baris-jarak" class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Jarak dari Titik Pusat</span>
+                    <span id="r-jarak" class="text-slate-800 font-semibold text-right">-</span>
+                </div>
+                <div id="baris-status" class="flex justify-between gap-3 border-b border-slate-200 pb-2">
+                    <span class="text-slate-500 font-medium shrink-0">Status Kawasan</span>
+                    <span id="r-status" class="text-emerald-700 font-bold text-right">-</span>
+                </div>
+                <div id="baris-link-foto" class="flex flex-col gap-1 pt-0.5">
+                    <span class="text-slate-500 font-medium">Link Foto Selfie</span>
+                    <a id="r-link-foto" href="#" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium text-xs break-all">
+                        Menunggu tautan Google Drive...
+                    </a>
+                </div>
+            </div>
+
+            <button type="button" onclick="kembaliKeForm()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition duration-200 cursor-pointer shadow-md">
+                Selesai / Absen Lagi
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // PENGATURAN KAWASAN RUANG IT LT. 3 GEDUNG UTAMA
+        // (Bagian kanan jika menghadap dari depan RS)
+        // ==========================================
+        const NAMA_KAWASAN = "Ruang IT Lt. 3 Gedung Utama (Kanan)";
+        const LOKASI_RS = {
+            lat: 0.9240433,
+            lng: 104.4997507
+        };
+        const RADIUS_KAWASAN_METER = 25;
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLs1eXsycSg-8qToBZTzsezoumA_wIOwVZcTHw9TPkgXyEVDIA3p6KdfpVth0EZWqV-w/exec";
+
+        let lokasiValid = false;
+        let wajahValid = false;
+        let koordinatSiswa = null;
+        let jarakSiswa = null;
+        let statusLokasiTeks = "";
+        let sedangMengirim = false;
+
+        const videoEl = document.getElementById('kamera');
+        const canvasEl = document.getElementById('kanvas');
+        const kotakGpsEl = document.getElementById('kotak-gps');
+        const kotakKameraEl = document.getElementById('kotak-kamera');
+        const infoSakitEl = document.getElementById('info-sakit');
+        const infoAlphaEl = document.getElementById('info-alpha');
+        const statusWajahEl = document.getElementById('status-wajah');
+        const btnAbsenEl = document.getElementById('btn-absen');
+        const pesanHasilEl = document.getElementById('pesan-hasil');
+        const halamanFormEl = document.getElementById('halaman-form');
+        const halamanRingkasanEl = document.getElementById('halaman-ringkasan');
+
+        // 1. Tanggal Hari Ini
+        const opsiTanggal = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('tanggal-sekarang').innerText = new Date().toLocaleDateString('id-ID', opsiTanggal);
+
+        function getJenisAbsen() {
+            return document.getElementById('jenis-absen').value;
+        }
+
+        function saatJenisAbsenBerubah() {
+            const jenis = getJenisAbsen();
+            const isAlpha = jenis === "Alpha";
+            const isSakit = jenis === "Sakit";
+
+            kotakGpsEl.classList.toggle('hidden', isAlpha || isSakit);
+            kotakKameraEl.classList.toggle('hidden', isAlpha || isSakit);
+            infoSakitEl.classList.toggle('hidden', !isSakit);
+            infoAlphaEl.classList.toggle('hidden', !isAlpha);
+
+            perbaruiStatusTombol();
+        }
+
+        // 2. Rumus Haversine (Jarak dalam meter)
+        function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+            const R = 6371e3;
+            const phi1 = lat1 * Math.PI / 180;
+            const phi2 = lat2 * Math.PI / 180;
+            const deltaPhi = (lat2 - lat1) * Math.PI / 180;
+            const deltaLambda = (lon2 - lon1) * Math.PI / 180;
+
+            const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+                      Math.cos(phi1) * Math.cos(phi2) *
+                      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return R * c;
+        }
+
+        // 3. Cek Lokasi GPS terhadap Ruang IT Lt. 3 Gedung Utama (Kanan)
+        function cekLokasi() {
+            const statusGps = document.getElementById('status-gps');
+            const detailJarak = document.getElementById('detail-jarak');
+
+            statusGps.innerText = "Mendeteksi GPS ruangan...";
+            statusGps.className = "text-sm font-semibold text-amber-600 mt-0.5";
+            detailJarak.innerText = "";
+
+            if (!navigator.geolocation) {
+                statusGps.innerText = "Browser tidak mendukung GPS!";
+                statusGps.className = "text-sm font-semibold text-red-600 mt-0.5";
+                lokasiValid = false;
+                perbaruiStatusTombol();
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (posisi) => {
+                    const latSiswa = posisi.coords.latitude;
+                    const lngSiswa = posisi.coords.longitude;
+                    const akurasi = Math.round(posisi.coords.accuracy);
+
+                    koordinatSiswa = `${latSiswa}, ${lngSiswa}`;
+                    jarakSiswa = Math.round(hitungJarakMeter(latSiswa, lngSiswa, LOKASI_RS.lat, LOKASI_RS.lng));
+
+                    if (jarakSiswa <= RADIUS_KAWASAN_METER) {
+                        lokasiValid = true;
+                        statusLokasiTeks = `Dalam ${NAMA_KAWASAN}`;
+                        statusGps.innerText = `✅ Di ${NAMA_KAWASAN}`;
+                        statusGps.className = "text-sm font-bold text-emerald-600 mt-0.5";
+                        kotakGpsEl.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between";
+                    } else {
+                        lokasiValid = false;
+                        statusLokasiTeks = `Di Luar ${NAMA_KAWASAN}`;
+                        statusGps.innerText = `❌ Di Luar ${NAMA_KAWASAN}`;
+                        statusGps.className = "text-sm font-bold text-red-600 mt-0.5";
+                        kotakGpsEl.className = "bg-red-50 border border-red-200 rounded-xl p-3.5 flex items-center justify-between";
+                    }
+
+                    detailJarak.innerText = `Jarak dari titik pusat: ${jarakSiswa}m (Batas area: ${RADIUS_KAWASAN_METER}m, Akurasi: ±${akurasi}m)`;
+                    perbaruiStatusTombol();
+                },
+                () => {
+                    lokasiValid = false;
+                    kotakGpsEl.className = "bg-red-50 border border-red-200 rounded-xl p-3.5 flex items-center justify-between";
+                    statusGps.className = "text-sm font-bold text-red-600 mt-0.5";
+                    statusGps.innerText = "Gagal membaca GPS. Aktifkan izin lokasi.";
+                    perbaruiStatusTombol();
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function setStatusWajah(jumlahWajah, pesanTambahan = "") {
+            if (sedangMengirim) return;
+
+            if (jumlahWajah === 1) {
+                wajahValid = true;
+                statusWajahEl.innerText = "✅ Wajah Terdeteksi";
+                statusWajahEl.className = "absolute bottom-3 bg-emerald-600/90 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full";
+            } else if (jumlahWajah > 1) {
+                wajahValid = false;
+                statusWajahEl.innerText = "⚠️ Terdeteksi lebih dari 1 wajah";
+                statusWajahEl.className = "absolute bottom-3 bg-amber-600/90 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full";
+            } else {
+                wajahValid = false;
+                statusWajahEl.innerText = pesanTambahan || "❌ Wajah tidak terlihat";
+                statusWajahEl.className = "absolute bottom-3 bg-red-600/90 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full";
+            }
+
+            perbaruiStatusTombol();
+        }
+
+        function tungguFaceApi(timeoutMs = 5000) {
+            return new Promise((resolve) => {
+                if (typeof faceapi !== 'undefined') return resolve(true);
+                const start = Date.now();
+                const timer = setInterval(() => {
+                    if (typeof faceapi !== 'undefined') {
+                        clearInterval(timer);
+                        resolve(true);
+                    } else if (Date.now() - start >= timeoutMs) {
+                        clearInterval(timer);
+                        resolve(false);
+                    }
+                }, 150);
+            });
+        }
+
+        // 4. Kamera & Deteksi Wajah
+        async function mulaiKameraDanDeteksiWajah() {
+            try {
+                statusWajahEl.innerText = "Mengaktifkan kamera...";
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                videoEl.srcObject = stream;
+                await videoEl.play().catch(() => {});
+
+                await new Promise((resolve) => {
+                    if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) return resolve();
+                    const onReady = () => {
+                        if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+                            videoEl.removeEventListener('loadedmetadata', onReady);
+                            videoEl.removeEventListener('canplay', onReady);
+                            resolve();
+                        }
+                    };
+                    videoEl.addEventListener('loadedmetadata', onReady);
+                    videoEl.addEventListener('canplay', onReady);
+                    setTimeout(resolve, 2500);
+                });
+
+                statusWajahEl.innerText = "Memuat model deteksi wajah...";
+                const adaFaceApi = await tungguFaceApi(5000);
+
+                if (!adaFaceApi) {
+                    setStatusWajah(0, "⚠️ Gagal memuat pustaka wajah (cek koneksi)");
+                    return;
+                }
+
+                await faceapi.nets.tinyFaceDetector.loadFromUri(
+                    'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model'
+                );
+
+                const opsiDeteksi = new faceapi.TinyFaceDetectorOptions({
+                    inputSize: 224,
+                    scoreThreshold: 0.45
+                });
+
+                setInterval(async () => {
+                    const jenis = getJenisAbsen();
+                    if (sedangMengirim || jenis === "Alpha" || jenis === "Sakit" || videoEl.paused || videoEl.ended || videoEl.videoWidth === 0) return;
+                    try {
+                        const detections = await faceapi.detectAllFaces(videoEl, opsiDeteksi);
+                        setStatusWajah(detections.length);
+                    } catch (err) {
+                        console.error("Deteksi wajah error:", err);
+                    }
+                }, 350);
+
+            } catch (err) {
+                console.error("Kamera error:", err);
+                wajahValid = false;
+                statusWajahEl.innerText = "❌ Kamera gagal diakses / izin ditolak";
+                statusWajahEl.className = "absolute bottom-3 bg-red-600/90 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full";
+                perbaruiStatusTombol();
+            }
+        }
+
+        // 5. Status Tombol Kirim
+        function perbaruiStatusTombol() {
+            if (sedangMengirim) return;
+            const namaTerpilih = document.getElementById('nama-siswa').value;
+            const jurusanTerpilih = document.getElementById('jurusan-siswa').value;
+            const jenisTerpilih = getJenisAbsen();
+            const bebasKameraLokasi = jenisTerpilih === "Sakit" || jenisTerpilih === "Alpha";
+
+            const syaratTerpenuhi = namaTerpilih && jurusanTerpilih && jenisTerpilih &&
+                (bebasKameraLokasi || (lokasiValid && wajahValid));
+
+            if (syaratTerpenuhi) {
+                btnAbsenEl.disabled = false;
+                btnAbsenEl.className = "w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition duration-200 cursor-pointer shadow-md";
+                btnAbsenEl.innerText = `Kirim ${jenisTerpilih} Sekarang`;
+            } else {
+                btnAbsenEl.disabled = true;
+                btnAbsenEl.className = "w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl transition duration-200 cursor-not-allowed";
+
+                if (!namaTerpilih) btnAbsenEl.innerText = "Pilih Nama Siswa Terlebih Dahulu";
+                else if (!jurusanTerpilih) btnAbsenEl.innerText = "Pilih Jurusan Terlebih Dahulu";
+                else if (!jenisTerpilih) btnAbsenEl.innerText = "Pilih Jenis Absen Terlebih Dahulu";
+                else if (!lokasiValid) btnAbsenEl.innerText = "Di Luar Ruang IT Lt. 3 Gedung Utama";
+                else if (!wajahValid) btnAbsenEl.innerText = "Pastikan Wajah Terdeteksi di Kamera";
+            }
+        }
+
+        // 6. Kirim Data & Tampilkan Ringkasan
+        async function ambilFotoDanKirim() {
+            const namaSiswa = document.getElementById('nama-siswa').value;
+            const jurusanSiswa = document.getElementById('jurusan-siswa').value;
+            const jenisAbsen = getJenisAbsen();
+            const isAlpha = jenisAbsen === "Alpha";
+            const isSakit = jenisAbsen === "Sakit";
+            const bebasKameraLokasi = isAlpha || isSakit;
+
+            if (!namaSiswa || !jurusanSiswa || !jenisAbsen || sedangMengirim) return;
+            if (!bebasKameraLokasi && (!lokasiValid || !wajahValid)) return;
+
+            if (!SCRIPT_URL || SCRIPT_URL === "URL_WEB_APP_GOOGLE_SCRIPT") {
+                alert("Isi dulu SCRIPT_URL dengan Web App URL dari Google Apps Script!");
+                return;
+            }
+
+            sedangMengirim = true;
+            btnAbsenEl.disabled = true;
+            btnAbsenEl.className = "w-full bg-blue-400 text-white font-bold py-3.5 rounded-xl cursor-wait";
+            btnAbsenEl.innerText = `Mengirim ${jenisAbsen}...`;
+            pesanHasilEl.classList.add('hidden');
+
+            let fotoBase64 = "";
+            if (!bebasKameraLokasi) {
+                canvasEl.width = videoEl.videoWidth || 640;
+                canvasEl.height = videoEl.videoHeight || 480;
+                const ctx = canvasEl.getContext('2d');
+                ctx.translate(canvasEl.width, 0);
+                ctx.scale(-1, 1);
+                ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+                fotoBase64 = canvasEl.toDataURL('image/jpeg', 0.7);
+            }
+
+            const waktuKirim = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+            const koordinatTeks = isAlpha ? "-" : (koordinatSiswa || "-");
+            const jarakTeks = (!bebasKameraLokasi && jarakSiswa !== null) ? `${jarakSiswa}m` : "-";
+            const statusTeks = isAlpha ? "-" : (isSakit ? "Keterangan: Sakit" : statusLokasiTeks);
+
+            try {
+                let linkFotoDrive = "-";
+                const payload = JSON.stringify({
+                    nama: namaSiswa,
+                    jurusan: jurusanSiswa,
+                    jenisAbsen: jenisAbsen,
+                    koordinat: koordinatTeks,
+                    jarak: jarakTeks,
+                    statusLokasi: statusTeks,
+                    foto: fotoBase64
+                });
+
+                try {
+                    const res = await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: payload
+                    });
+                    if (res.ok) {
+                        const hasilJson = await res.json();
+                        if (hasilJson.linkFoto) linkFotoDrive = hasilJson.linkFoto;
+                    }
+                } catch {
+                    await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: payload
+                    });
+                }
+
+                // Atur tampilan halaman ringkasan
+                const wadahFotoEl = document.getElementById('wadah-foto-ringkasan');
+                const barisKoordinatEl = document.getElementById('baris-koordinat');
+                const barisJarakEl = document.getElementById('baris-jarak');
+                const barisStatusEl = document.getElementById('baris-status');
+                const barisLinkFotoEl = document.getElementById('baris-link-foto');
+
+                if (isAlpha) {
+                    wadahFotoEl.classList.add('hidden');
+                    barisKoordinatEl.classList.add('hidden');
+                    barisJarakEl.classList.add('hidden');
+                    barisStatusEl.classList.add('hidden');
+                    barisLinkFotoEl.classList.add('hidden');
+                    document.getElementById('judul-ringkasan').innerText = "✅ Catatan Alpha Tersimpan";
+                    document.getElementById('subjudul-ringkasan').innerText = "Hanya nama, jurusan, dan waktu tanggal Alpha yang dicatat";
+                } else {
+                    barisKoordinatEl.classList.remove('hidden');
+                    barisJarakEl.classList.remove('hidden');
+                    barisStatusEl.classList.remove('hidden');
+                    barisLinkFotoEl.classList.remove('hidden');
+                    document.getElementById('judul-ringkasan').innerText = "✅ Data Presensi Berhasil Dikirim";
+                    document.getElementById('subjudul-ringkasan').innerText = "Data telah direkam ke sistem Terarisen";
+
+                    if (fotoBase64) {
+                        wadahFotoEl.classList.remove('hidden');
+                        document.getElementById('ringkasan-foto').src = fotoBase64;
+                    } else {
+                        wadahFotoEl.classList.add('hidden');
+                    }
+
+                    document.getElementById('r-koordinat').innerText = koordinatTeks;
+                    document.getElementById('r-jarak').innerText = jarakTeks;
+                    document.getElementById('r-status').innerText = statusTeks;
+
+                    const linkEl = document.getElementById('r-link-foto');
+                    if (isSakit) {
+                        linkEl.removeAttribute('href');
+                        linkEl.innerText = "Tidak ada foto selfie (Sakit)";
+                    } else if (linkFotoDrive && linkFotoDrive !== "-") {
+                        linkEl.href = linkFotoDrive;
+                        linkEl.innerText = linkFotoDrive;
+                    } else {
+                        linkEl.removeAttribute('href');
+                        linkEl.innerText = "Tersimpan di Google Drive (cek kolom Link Foto Selfie di Google Sheet)";
+                    }
+                }
+
+                document.getElementById('r-waktu').innerText = waktuKirim;
+                document.getElementById('r-nama').innerText = namaSiswa;
+                document.getElementById('r-jurusan').innerText = jurusanSiswa;
+                document.getElementById('r-jenis').innerText = jenisAbsen;
+
+                halamanFormEl.classList.add('hidden');
+                halamanRingkasanEl.classList.remove('hidden');
+
+                document.getElementById('nama-siswa').value = "";
+                document.getElementById('jurusan-siswa').value = "";
+                document.getElementById('jenis-absen').value = "";
+                saatJenisAbsenBerubah();
+            } catch {
+                pesanHasilEl.innerText = "❌ Gagal mengirim data. Cek koneksi internet.";
+                pesanHasilEl.className = "text-center text-sm font-semibold p-3 rounded-xl bg-red-100 text-red-700";
+                pesanHasilEl.classList.remove('hidden');
+            } finally {
+                sedangMengirim = false;
+                perbaruiStatusTombol();
+            }
+        }
+
+        function kembaliKeForm() {
+            halamanRingkasanEl.classList.add('hidden');
+            halamanFormEl.classList.remove('hidden');
+            saatJenisAbsenBerubah();
+            cekLokasi();
+            perbaruiStatusTombol();
+        }
+
+        window.onload = () => {
+            cekLokasi();
+            mulaiKameraDanDeteksiWajah();
+            perbaruiStatusTombol();
+        };
+    </script>
+</body>
+</html>
