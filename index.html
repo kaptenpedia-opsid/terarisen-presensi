@@ -24,32 +24,140 @@
             <p class="text-white/90 text-sm mt-2 bg-white/10 inline-block px-3 py-1 rounded-full" id="tanggal-sekarang">
                 Memuat tanggal...
             </p>
+            <div id="bar-sesi" class="hidden mt-3 flex items-center justify-between gap-2 bg-black/20 rounded-xl px-3 py-2 text-xs">
+                <span id="info-akun-aktif" class="font-semibold truncate">-</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="bukaBeranda()" class="bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg font-semibold cursor-pointer">
+                        Beranda
+                    </button>
+                    <button type="button" onclick="logoutAkun()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-lg font-semibold cursor-pointer">
+                        Keluar
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <!-- HALAMAN 1: FORM & KAMERA PRESENSI -->
-        <div id="halaman-form" class="p-6 space-y-4">
-            
-            <!-- Pilih Nama Siswa -->
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Siswa</label>
-                <select id="nama-siswa" onchange="perbaruiStatusTombol()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">-- Pilih Nama Kamu --</option>
-                    <option value="Muhammad Faishal">Muhammad Faishal</option>
-                    <option value="Andi Pratama">Andi Pratama</option>
-                    <option value="Budi Santoso">Budi Santoso</option>
-                    <option value="Citra Lestari">Citra Lestari</option>
-                    <!-- Tambahkan nama teman PKL lainnya di sini -->
-                </select>
+        <!-- HALAMAN 0: MENU LOGIN & DAFTAR (ADMIN & PENGGUNA) -->
+        <div id="halaman-auth" class="p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="tab-login" onclick="gantiModeAuth('login')" class="py-2.5 rounded-lg text-sm font-bold bg-blue-600 text-white transition cursor-pointer">
+                    Masuk (Login)
+                </button>
+                <button type="button" id="tab-daftar" onclick="gantiModeAuth('daftar')" class="py-2.5 rounded-lg text-sm font-bold text-slate-600 hover:bg-white/60 transition cursor-pointer">
+                    Daftar Pengguna
+                </button>
             </div>
 
-            <!-- Pilih Jurusan Siswa -->
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Jurusan</label>
-                <select id="jurusan-siswa" onchange="perbaruiStatusTombol()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">-- Pilih Jurusan --</option>
-                    <option value="Teknik Komputer dan Jaringan (TKJ)">Teknik Komputer dan Jaringan (TKJ)</option>
-                    <option value="Rekayasa Perangkat Lunak (RPL)">Rekayasa Perangkat Lunak (RPL)</option>
-                </select>
+            <!-- FORM LOGIN -->
+            <div id="form-login" class="space-y-3.5">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Pilih Peran</label>
+                    <select id="login-role" onchange="saatRoleLoginBerubah()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="Pengguna">Pengguna (Siswa PKL)</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
+                    <input id="login-username" type="text" placeholder="Masukkan username" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Password / PIN</label>
+                    <input id="login-password" type="password" placeholder="Masukkan password atau PIN" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <p id="petunjuk-admin" class="hidden text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl p-2.5">
+                    Akun khusus Admin: username <strong>admin</strong>, password <strong>admin123</strong>.
+                </p>
+
+                <button type="button" id="btn-login" onclick="prosesLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition cursor-pointer shadow-md">
+                    Masuk
+                </button>
+            </div>
+
+            <!-- FORM DAFTAR (KHUSUS PENGGUNA / SISWA PKL) -->
+            <div id="form-daftar" class="hidden space-y-3.5">
+                <div class="bg-blue-50 border border-blue-200 text-blue-800 text-xs rounded-xl p-2.5">
+                    Pendaftaran khusus <strong>Pengguna (Siswa PKL)</strong>. Akun tersimpan otomatis ke sheet <code>Users</code> di Google Spreadsheet.
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                    <input id="daftar-nama" type="text" placeholder="Contoh: Muhammad Faishal" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Jurusan</label>
+                    <select id="daftar-jurusan" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">-- Pilih Jurusan --</option>
+                        <option value="Teknik Komputer dan Jaringan (TKJ)">Teknik Komputer dan Jaringan (TKJ)</option>
+                        <option value="Rekayasa Perangkat Lunak (RPL)">Rekayasa Perangkat Lunak (RPL)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
+                    <input id="daftar-username" type="text" placeholder="Buat username (contoh: faishal01)" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Password / PIN</label>
+                    <input id="daftar-password" type="password" placeholder="Buat password atau PIN" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <button type="button" id="btn-daftar" onclick="prosesDaftar()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition cursor-pointer shadow-md">
+                    Daftar Akun Pengguna
+                </button>
+            </div>
+
+            <div id="pesan-auth" class="hidden text-center text-xs font-semibold p-3 rounded-xl"></div>
+        </div>
+
+        <!-- HALAMAN BERANDA SETELAH LOGIN (PENGGUNA & ADMIN) -->
+        <div id="halaman-beranda" class="hidden p-6 space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <p id="beranda-badge" class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Beranda</p>
+                <h2 id="beranda-nama" class="text-lg font-extrabold text-slate-800 mt-0.5">-</h2>
+                <p id="beranda-sub" class="text-xs text-slate-600 mt-0.5">-</p>
+            </div>
+
+            <!-- Menu khusus Pengguna -->
+            <div id="menu-beranda-pengguna" class="hidden space-y-3">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
+                    <p class="font-bold">Ketentuan Presensi Terarisen:</p>
+                    <p>• <strong>Absen Datang & Pulang:</strong> Wajib di area Ruang IT Lt. 3 Gedung Utama (Kanan) + deteksi wajah.</p>
+                    <p>• <strong>Sakit:</strong> Melewati validasi GPS dan kamera.</p>
+                    <p>• <strong>Alpha:</strong> Hanya mencatat nama, jurusan, dan waktu/tanggal.</p>
+                </div>
+                <button type="button" onclick="bukaMenuAbsen()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
+                    Menu Absen
+                </button>
+            </div>
+
+            <!-- Menu khusus Admin -->
+            <div id="menu-beranda-admin" class="hidden space-y-3">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1">
+                    <p class="font-bold">Menu Pengelolaan Admin:</p>
+                    <p>• Lihat rekap presensi dari Google Sheet & filter per nama, jenis absen, atau tanggal.</p>
+                    <p>• Aktifkan/nonaktifkan atau hapus akun pengguna terdaftar.</p>
+                </div>
+                <button type="button" onclick="bukaPanelAdmin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
+                    Masuk ke Panel Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- HALAMAN 1: FORM & KAMERA PRESENSI (PENGGUNA) -->
+        <div id="halaman-form" class="hidden p-6 space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-400 uppercase">Peserta PKL</p>
+                    <p id="tampil-nama-user" class="text-sm font-bold text-slate-800">-</p>
+                    <p id="tampil-jurusan-user" class="text-xs text-slate-600">-</p>
+                </div>
+                <span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full">Menu Absen</span>
             </div>
 
             <!-- Pilih Jenis Absen -->
@@ -71,7 +179,7 @@
                     <p id="status-gps" class="text-sm font-semibold text-amber-600 mt-0.5">Mencari titik lokasi...</p>
                     <p id="detail-jarak" class="text-xs text-slate-500 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="cekLokasi()" class="text-xs bg-blue-100 text-blue-700 px-3 py-2 rounded-lg font-semibold hover:bg-blue-200 shrink-0">
+                <button type="button" onclick="cekLokasi()" class="text-xs bg-blue-100 text-blue-700 px-3 py-2 rounded-lg font-semibold hover:bg-blue-200 shrink-0 cursor-pointer">
                     Refresh GPS
                 </button>
             </div>
@@ -98,7 +206,7 @@
 
             <!-- Tombol Absen -->
             <button id="btn-absen" onclick="ambilFotoDanKirim()" disabled class="w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl transition duration-200 cursor-not-allowed">
-                Lengkapi Data, GPS & Wajah
+                Pilih Jenis Absen Terlebih Dahulu
             </button>
 
             <!-- Pesan Error / Status -->
@@ -161,6 +269,56 @@
             </button>
         </div>
 
+        <!-- HALAMAN 3: PANEL ADMIN -->
+        <div id="halaman-admin" class="hidden p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="subtab-rekap" onclick="gantiSubtabAdmin('rekap')" class="py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">
+                    Rekap Presensi
+                </button>
+                <button type="button" id="subtab-users" onclick="gantiSubtabAdmin('users')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 cursor-pointer">
+                    Akun Pengguna
+                </button>
+            </div>
+
+            <!-- Sub-panel Rekap -->
+            <div id="panel-admin-rekap" class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-slate-800">Rekap Data Presensi</h2>
+                    <button type="button" onclick="muatRekapAdmin()" class="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="filter-nama-admin" type="text" oninput="renderRekapAdmin()" placeholder="Cari nama siswa..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select id="filter-jenis-admin" onchange="renderRekapAdmin()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Semua Jenis</option>
+                        <option value="Absen Datang">Absen Datang</option>
+                        <option value="Absen Pulang">Absen Pulang</option>
+                        <option value="Sakit">Sakit</option>
+                        <option value="Alpha">Alpha</option>
+                    </select>
+                </div>
+
+                <input id="filter-tanggal-admin" type="text" oninput="renderRekapAdmin()" placeholder="Filter tanggal/waktu (contoh: 2/12/2026 atau 14:30)..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <div id="status-admin-rekap" class="text-xs text-slate-500 font-medium">Memuat data rekap...</div>
+                <div id="daftar-rekap-admin" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Sub-panel Kelola Akun Pengguna -->
+            <div id="panel-admin-users" class="hidden space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-slate-800">Daftar Akun Pengguna</h2>
+                    <button type="button" onclick="muatDaftarPengguna()" class="text-xs bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                        Refresh Akun
+                    </button>
+                </div>
+                <div id="status-admin-users" class="text-xs text-slate-500 font-medium">Memuat daftar pengguna...</div>
+                <div id="daftar-users-admin" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+
     </div>
 
     <script>
@@ -176,12 +334,15 @@
         const RADIUS_KAWASAN_METER = 10;
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyZ9LFHGLY8x2WoT3sRbm5wMHmJTe25GmntzKNSN-l2rt7E_LR8-D8lJPD5KtsVV9Zsbw/exec";
 
+        let akunAktif = null;
+        let dataRekapCache = [];
         let lokasiValid = false;
         let wajahValid = false;
         let koordinatSiswa = null;
         let jarakSiswa = null;
         let statusLokasiTeks = "";
         let sedangMengirim = false;
+        let kameraSudahAktif = false;
 
         const videoEl = document.getElementById('kamera');
         const canvasEl = document.getElementById('kanvas');
@@ -192,13 +353,328 @@
         const statusWajahEl = document.getElementById('status-wajah');
         const btnAbsenEl = document.getElementById('btn-absen');
         const pesanHasilEl = document.getElementById('pesan-hasil');
+        const halamanAuthEl = document.getElementById('halaman-auth');
+        const halamanBerandaEl = document.getElementById('halaman-beranda');
         const halamanFormEl = document.getElementById('halaman-form');
         const halamanRingkasanEl = document.getElementById('halaman-ringkasan');
+        const halamanAdminEl = document.getElementById('halaman-admin');
 
         // 1. Tanggal Hari Ini
         const opsiTanggal = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         document.getElementById('tanggal-sekarang').innerText = new Date().toLocaleDateString('id-ID', opsiTanggal);
 
+        // 2. Navigasi Login / Daftar & Sesi
+        function gantiModeAuth(mode) {
+            const tabLogin = document.getElementById('tab-login');
+            const tabDaftar = document.getElementById('tab-daftar');
+            const formLogin = document.getElementById('form-login');
+            const formDaftar = document.getElementById('form-daftar');
+            const pesanAuth = document.getElementById('pesan-auth');
+
+            pesanAuth.classList.add('hidden');
+            if (mode === 'login') {
+                tabLogin.className = "py-2.5 rounded-lg text-sm font-bold bg-blue-600 text-white transition cursor-pointer";
+                tabDaftar.className = "py-2.5 rounded-lg text-sm font-bold text-slate-600 hover:bg-white/60 transition cursor-pointer";
+                formLogin.classList.remove('hidden');
+                formDaftar.classList.add('hidden');
+            } else {
+                tabDaftar.className = "py-2.5 rounded-lg text-sm font-bold bg-indigo-600 text-white transition cursor-pointer";
+                tabLogin.className = "py-2.5 rounded-lg text-sm font-bold text-slate-600 hover:bg-white/60 transition cursor-pointer";
+                formDaftar.classList.remove('hidden');
+                formLogin.classList.add('hidden');
+            }
+        }
+
+        function saatRoleLoginBerubah() {
+            const role = document.getElementById('login-role').value;
+            document.getElementById('petunjuk-admin').classList.toggle('hidden', role !== 'Admin');
+        }
+
+        function tampilkanPesanAuth(teks, sukses = false) {
+            const el = document.getElementById('pesan-auth');
+            el.innerText = teks;
+            el.className = sukses
+                ? "text-center text-xs font-semibold p-3 rounded-xl bg-emerald-100 text-emerald-700"
+                : "text-center text-xs font-semibold p-3 rounded-xl bg-red-100 text-red-700";
+            el.classList.remove('hidden');
+        }
+
+        async function prosesDaftar() {
+            const nama = document.getElementById('daftar-nama').value.trim();
+            const jurusan = document.getElementById('daftar-jurusan').value;
+            const username = document.getElementById('daftar-username').value.trim();
+            const password = document.getElementById('daftar-password').value.trim();
+            const btn = document.getElementById('btn-daftar');
+
+            if (!nama || !jurusan || !username || !password) {
+                tampilkanPesanAuth("Lengkapi nama, jurusan, username, dan password/PIN.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Mendaftarkan akun...";
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "register", nama, jurusan, username, password })
+                });
+                const hasil = await res.json();
+                if (hasil.status === "sukses") {
+                    document.getElementById('daftar-nama').value = "";
+                    document.getElementById('daftar-jurusan').value = "";
+                    document.getElementById('daftar-username').value = "";
+                    document.getElementById('daftar-password').value = "";
+                    gantiModeAuth('login');
+                    document.getElementById('login-role').value = "Pengguna";
+                    saatRoleLoginBerubah();
+                    document.getElementById('login-username').value = username.toLowerCase();
+                    tampilkanPesanAuth(hasil.pesan || "Pendaftaran berhasil! Silakan login.", true);
+                } else {
+                    tampilkanPesanAuth(hasil.pesan || "Gagal mendaftar.");
+                }
+            } catch {
+                tampilkanPesanAuth("Gagal terhubung ke server. Cek URL Apps Script & koneksi internet.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Daftar Akun Pengguna";
+            }
+        }
+
+        async function prosesLogin() {
+            const role = document.getElementById('login-role').value;
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const btn = document.getElementById('btn-login');
+
+            if (!username || !password) {
+                tampilkanPesanAuth("Masukkan username dan password/PIN.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Memeriksa akun...";
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "login", role, username, password })
+                });
+                const hasil = await res.json();
+                if (hasil.status === "sukses" && hasil.user) {
+                    akunAktif = hasil.user;
+                    localStorage.setItem("terarisen_sesi", JSON.stringify(akunAktif));
+                    bukaBeranda();
+                } else {
+                    tampilkanPesanAuth(hasil.pesan || "Login gagal.");
+                }
+            } catch {
+                tampilkanPesanAuth("Gagal terhubung ke server. Cek URL Apps Script & koneksi internet.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Masuk";
+            }
+        }
+
+        // 3. Halaman Beranda Setelah Login
+        function sembunyikanSemuaHalaman() {
+            halamanAuthEl.classList.add('hidden');
+            halamanBerandaEl.classList.add('hidden');
+            halamanFormEl.classList.add('hidden');
+            halamanRingkasanEl.classList.add('hidden');
+            halamanAdminEl.classList.add('hidden');
+        }
+
+        function bukaBeranda() {
+            if (!akunAktif) return;
+            sembunyikanSemuaHalaman();
+            document.getElementById('bar-sesi').classList.remove('hidden');
+            document.getElementById('info-akun-aktif').innerText = `${akunAktif.nama} (${akunAktif.role})`;
+            halamanBerandaEl.classList.remove('hidden');
+
+            const isAdmin = akunAktif.role === "Admin";
+            document.getElementById('beranda-badge').innerText = isAdmin ? "Beranda Admin" : "Beranda Pengguna";
+            document.getElementById('beranda-nama').innerText = akunAktif.nama;
+            document.getElementById('beranda-sub').innerText = isAdmin
+                ? "Kelola rekap presensi dan daftar akun pengguna Terarisen"
+                : `${akunAktif.jurusan} • Siap melakukan presensi`;
+
+            document.getElementById('menu-beranda-pengguna').classList.toggle('hidden', isAdmin);
+            document.getElementById('menu-beranda-admin').classList.toggle('hidden', !isAdmin);
+        }
+
+        function bukaMenuAbsen() {
+            if (!akunAktif || akunAktif.role !== "Pengguna") return;
+            sembunyikanSemuaHalaman();
+            halamanFormEl.classList.remove('hidden');
+            document.getElementById('tampil-nama-user').innerText = akunAktif.nama;
+            document.getElementById('tampil-jurusan-user').innerText = akunAktif.jurusan;
+            saatJenisAbsenBerubah();
+            cekLokasi();
+            if (!kameraSudahAktif) {
+                kameraSudahAktif = true;
+                mulaiKameraDanDeteksiWajah();
+            }
+            perbaruiStatusTombol();
+        }
+
+        function bukaPanelAdmin() {
+            if (!akunAktif || akunAktif.role !== "Admin") return;
+            sembunyikanSemuaHalaman();
+            halamanAdminEl.classList.remove('hidden');
+            gantiSubtabAdmin('rekap');
+        }
+
+        function logoutAkun() {
+            akunAktif = null;
+            localStorage.removeItem("terarisen_sesi");
+            document.getElementById('bar-sesi').classList.add('hidden');
+            sembunyikanSemuaHalaman();
+            halamanAuthEl.classList.remove('hidden');
+            document.getElementById('login-password').value = "";
+            document.getElementById('pesan-auth').classList.add('hidden');
+        }
+
+        // 4. Panel Admin: Rekap & Kelola Pengguna
+        function gantiSubtabAdmin(tab) {
+            const subRekap = document.getElementById('subtab-rekap');
+            const subUsers = document.getElementById('subtab-users');
+            const panelRekap = document.getElementById('panel-admin-rekap');
+            const panelUsers = document.getElementById('panel-admin-users');
+
+            if (tab === 'rekap') {
+                subRekap.className = "py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer";
+                subUsers.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 cursor-pointer";
+                panelRekap.classList.remove('hidden');
+                panelUsers.classList.add('hidden');
+                muatRekapAdmin();
+            } else {
+                subUsers.className = "py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer";
+                subRekap.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 cursor-pointer";
+                panelUsers.classList.remove('hidden');
+                panelRekap.classList.add('hidden');
+                muatDaftarPengguna();
+            }
+        }
+
+        async function muatRekapAdmin() {
+            const statusEl = document.getElementById('status-admin-rekap');
+            statusEl.innerText = "Memuat data rekap...";
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getRekap`);
+                const hasil = await res.json();
+                if (hasil.status === "sukses") {
+                    dataRekapCache = hasil.data || [];
+                    renderRekapAdmin();
+                } else {
+                    statusEl.innerText = hasil.pesan || "Gagal memuat data rekap.";
+                }
+            } catch {
+                statusEl.innerText = "Gagal mengambil data rekap dari server.";
+            }
+        }
+
+        function renderRekapAdmin() {
+            const cariNama = document.getElementById('filter-nama-admin').value.trim().toLowerCase();
+            const filterJenis = document.getElementById('filter-jenis-admin').value;
+            const cariTanggal = document.getElementById('filter-tanggal-admin').value.trim().toLowerCase();
+            const wadahEl = document.getElementById('daftar-rekap-admin');
+            const statusEl = document.getElementById('status-admin-rekap');
+
+            const tersaring = dataRekapCache.filter((item) => {
+                const cocokNama = !cariNama || String(item.nama).toLowerCase().includes(cariNama);
+                const cocokJenis = !filterJenis || item.jenisAbsen === filterJenis;
+                const cocokTanggal = !cariTanggal || String(item.waktu).toLowerCase().includes(cariTanggal);
+                return cocokNama && cocokJenis && cocokTanggal;
+            });
+
+            statusEl.innerText = `Menampilkan ${tersaring.length} dari ${dataRekapCache.length} catatan`;
+
+            if (tersaring.length === 0) {
+                wadahEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-slate-200 rounded-xl">Belum ada data presensi yang cocok.</div>`;
+                return;
+            }
+
+            wadahEl.innerHTML = tersaring.map((item) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800">${item.nama}</span>
+                        <span class="px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-700">${item.jenisAbsen}</span>
+                    </div>
+                    <p class="text-slate-600">${item.jurusan} • <span class="text-slate-500">${item.waktu}</span></p>
+                    ${item.statusLokasi && item.statusLokasi !== "-" ? `<p class="text-slate-500">Area: ${item.statusLokasi} (${item.jarak})</p>` : ""}
+                    ${item.linkFoto && item.linkFoto !== "-" ? `<a href="${item.linkFoto}" target="_blank" rel="noopener noreferrer" class="inline-block text-blue-600 hover:underline font-semibold pt-0.5">Lihat Foto Selfie</a>` : ""}
+                </div>
+            `).join("");
+        }
+
+        async function muatDaftarPengguna() {
+            const statusEl = document.getElementById('status-admin-users');
+            const wadahEl = document.getElementById('daftar-users-admin');
+            statusEl.innerText = "Memuat daftar pengguna...";
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getUsers`);
+                const hasil = await res.json();
+                if (hasil.status === "sukses") {
+                    const users = hasil.users || [];
+                    statusEl.innerText = `Total akun pengguna terdaftar: ${users.length}`;
+                    if (users.length === 0) {
+                        wadahEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-slate-200 rounded-xl">Belum ada akun pengguna terdaftar.</div>`;
+                        return;
+                    }
+                    wadahEl.innerHTML = users.map((u) => `
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-slate-800">${u.nama}</span>
+                                <span class="px-2 py-0.5 rounded-full font-bold ${u.status === "Nonaktif" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${u.status}</span>
+                            </div>
+                            <p class="text-slate-600">${u.jurusan} • <span class="font-mono text-slate-500">@${u.username}</span></p>
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="button" onclick="ubahStatusUser(${u.rowIndex}, '${u.status === "Nonaktif" ? "Aktif" : "Nonaktif"}')" class="px-2.5 py-1 rounded-lg font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer">
+                                    ${u.status === "Nonaktif" ? "Aktifkan" : "Nonaktifkan"}
+                                </button>
+                                <button type="button" onclick="hapusUser(${u.rowIndex})" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer">
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    `).join("");
+                } else {
+                    statusEl.innerText = hasil.pesan || "Gagal memuat daftar pengguna.";
+                }
+            } catch {
+                statusEl.innerText = "Gagal terhubung ke server.";
+            }
+        }
+
+        async function ubahStatusUser(rowIndex, statusBaru) {
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "updateUserStatus", rowIndex, status: statusBaru })
+                });
+                muatDaftarPengguna();
+            } catch {
+                alert("Gagal mengubah status akun.");
+            }
+        }
+
+        async function hapusUser(rowIndex) {
+            if (!confirm("Hapus akun pengguna ini?")) return;
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "deleteUser", rowIndex })
+                });
+                muatDaftarPengguna();
+            } catch {
+                alert("Gagal menghapus akun.");
+            }
+        }
+
+        // 5. Logika Presensi Pengguna
         function getJenisAbsen() {
             return document.getElementById('jenis-absen').value;
         }
@@ -216,7 +692,6 @@
             perbaruiStatusTombol();
         }
 
-        // 2. Rumus Haversine (Jarak dalam meter)
         function hitungJarakMeter(lat1, lon1, lat2, lon2) {
             const R = 6371e3;
             const phi1 = lat1 * Math.PI / 180;
@@ -232,7 +707,6 @@
             return R * c;
         }
 
-        // 3. Cek Lokasi GPS terhadap Ruang IT Lt. 3 Gedung Utama (Kanan)
         function cekLokasi() {
             const statusGps = document.getElementById('status-gps');
             const detailJarak = document.getElementById('detail-jarak');
@@ -322,7 +796,6 @@
             });
         }
 
-        // 4. Kamera & Deteksi Wajah
         async function mulaiKameraDanDeteksiWajah() {
             try {
                 statusWajahEl.innerText = "Mengaktifkan kamera...";
@@ -384,16 +857,12 @@
             }
         }
 
-        // 5. Status Tombol Kirim
         function perbaruiStatusTombol() {
             if (sedangMengirim) return;
-            const namaTerpilih = document.getElementById('nama-siswa').value;
-            const jurusanTerpilih = document.getElementById('jurusan-siswa').value;
             const jenisTerpilih = getJenisAbsen();
             const bebasKameraLokasi = jenisTerpilih === "Sakit" || jenisTerpilih === "Alpha";
 
-            const syaratTerpenuhi = namaTerpilih && jurusanTerpilih && jenisTerpilih &&
-                (bebasKameraLokasi || (lokasiValid && wajahValid));
+            const syaratTerpenuhi = Boolean(akunAktif && jenisTerpilih && (bebasKameraLokasi || (lokasiValid && wajahValid)));
 
             if (syaratTerpenuhi) {
                 btnAbsenEl.disabled = false;
@@ -403,30 +872,23 @@
                 btnAbsenEl.disabled = true;
                 btnAbsenEl.className = "w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl transition duration-200 cursor-not-allowed";
 
-                if (!namaTerpilih) btnAbsenEl.innerText = "Pilih Nama Siswa Terlebih Dahulu";
-                else if (!jurusanTerpilih) btnAbsenEl.innerText = "Pilih Jurusan Terlebih Dahulu";
-                else if (!jenisTerpilih) btnAbsenEl.innerText = "Pilih Jenis Absen Terlebih Dahulu";
+                if (!jenisTerpilih) btnAbsenEl.innerText = "Pilih Jenis Absen Terlebih Dahulu";
                 else if (!lokasiValid) btnAbsenEl.innerText = "Di Luar Ruang IT Lt. 3 Gedung Utama";
                 else if (!wajahValid) btnAbsenEl.innerText = "Pastikan Wajah Terdeteksi di Kamera";
             }
         }
 
-        // 6. Kirim Data & Tampilkan Ringkasan
         async function ambilFotoDanKirim() {
-            const namaSiswa = document.getElementById('nama-siswa').value;
-            const jurusanSiswa = document.getElementById('jurusan-siswa').value;
+            if (!akunAktif) return;
+            const namaSiswa = akunAktif.nama;
+            const jurusanSiswa = akunAktif.jurusan;
             const jenisAbsen = getJenisAbsen();
             const isAlpha = jenisAbsen === "Alpha";
             const isSakit = jenisAbsen === "Sakit";
             const bebasKameraLokasi = isAlpha || isSakit;
 
-            if (!namaSiswa || !jurusanSiswa || !jenisAbsen || sedangMengirim) return;
+            if (!jenisAbsen || sedangMengirim) return;
             if (!bebasKameraLokasi && (!lokasiValid || !wajahValid)) return;
-
-            if (!SCRIPT_URL || SCRIPT_URL === "URL_WEB_APP_GOOGLE_SCRIPT") {
-                alert("Isi dulu SCRIPT_URL dengan Web App URL dari Google Apps Script!");
-                return;
-            }
 
             sedangMengirim = true;
             btnAbsenEl.disabled = true;
@@ -453,6 +915,7 @@
             try {
                 let linkFotoDrive = "-";
                 const payload = JSON.stringify({
+                    action: "presensi",
                     nama: namaSiswa,
                     jurusan: jurusanSiswa,
                     jenisAbsen: jenisAbsen,
@@ -481,7 +944,6 @@
                     });
                 }
 
-                // Atur tampilan halaman ringkasan
                 const wadahFotoEl = document.getElementById('wadah-foto-ringkasan');
                 const barisKoordinatEl = document.getElementById('baris-koordinat');
                 const barisJarakEl = document.getElementById('baris-jarak');
@@ -533,11 +995,9 @@
                 document.getElementById('r-jurusan').innerText = jurusanSiswa;
                 document.getElementById('r-jenis').innerText = jenisAbsen;
 
-                halamanFormEl.classList.add('hidden');
+                sembunyikanSemuaHalaman();
                 halamanRingkasanEl.classList.remove('hidden');
 
-                document.getElementById('nama-siswa').value = "";
-                document.getElementById('jurusan-siswa').value = "";
                 document.getElementById('jenis-absen').value = "";
                 saatJenisAbsenBerubah();
             } catch {
@@ -551,17 +1011,19 @@
         }
 
         function kembaliKeForm() {
-            halamanRingkasanEl.classList.add('hidden');
-            halamanFormEl.classList.remove('hidden');
-            saatJenisAbsenBerubah();
-            cekLokasi();
-            perbaruiStatusTombol();
+            bukaMenuAbsen();
         }
 
         window.onload = () => {
-            cekLokasi();
-            mulaiKameraDanDeteksiWajah();
-            perbaruiStatusTombol();
+            const tersimpan = localStorage.getItem("terarisen_sesi");
+            if (tersimpan) {
+                try {
+                    akunAktif = JSON.parse(tersimpan);
+                    bukaBeranda();
+                } catch {
+                    localStorage.removeItem("terarisen_sesi");
+                }
+            }
         };
 
         if ("serviceWorker" in navigator) {
