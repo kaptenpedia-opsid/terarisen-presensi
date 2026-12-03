@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kaptenpedia_opsid.twa",
+        "sha256_cert_fingerprints": ["FF:4E:B5:D6:FA:C7:44:37:25:22:94:F4:C2:F4:AB:62:DF:84:6D:CD:64:2A:8E:F7:FA:7F:DD:64:E1:48:48:1C"]
+      }
+    }]
