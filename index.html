@@ -105,35 +105,46 @@
 
         <!-- HALAMAN BERANDA SETELAH LOGIN (PENGGUNA & ADMIN) -->
         <div id="halaman-beranda" class="hidden p-6 space-y-4">
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                <p id="beranda-badge" class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Beranda</p>
-                <h2 id="beranda-nama" class="text-lg font-extrabold text-slate-800 mt-0.5">-</h2>
-                <p id="beranda-sub" class="text-xs text-slate-600 mt-0.5">-</p>
-            </div>
-
-            <!-- Menu khusus Pengguna -->
-            <div id="menu-beranda-pengguna" class="hidden space-y-3">
-                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
-                    <p class="font-bold">Ketentuan Presensi Terarisen:</p>
-                    <p>• <strong>Absen Datang &amp; Pulang:</strong> Wajib di kawasan rumah sakit + deteksi wajah.</p>
-                    <p>• <strong>Sakit:</strong> Melewati validasi GPS dan kamera.</p>
-                    <p>• <strong>Alpha:</strong> Hanya mencatat nama, jurusan, dan waktu/tanggal.</p>
-                </div>
-                <button type="button" onclick="bukaMenuAbsen()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
-                    Menu Absen
+            <div id="beranda-kosong-absen" class="hidden py-12 px-4 text-center space-y-5">
+                <p id="teks-pesan-selesai" class="text-slate-700 font-semibold text-base leading-relaxed">
+                    Terima kasih sudah absen.
+                </p>
+                <button type="button" onclick="bukaBeranda(false)" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition cursor-pointer shadow-md">
+                    Kembali ke Beranda
                 </button>
             </div>
 
-            <!-- Menu khusus Admin -->
-            <div id="menu-beranda-admin" class="hidden space-y-3">
-                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1">
-                    <p class="font-bold">Menu Pengelolaan Admin:</p>
-                    <p>• Lihat rekap presensi dari Google Sheet &amp; filter per nama, jenis absen, atau tanggal.</p>
-                    <p>• Aktifkan/nonaktifkan atau hapus akun pengguna terdaftar.</p>
+            <div id="konten-beranda-utama" class="space-y-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <p id="beranda-badge" class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Beranda</p>
+                    <h2 id="beranda-nama" class="text-lg font-extrabold text-slate-800 mt-0.5">-</h2>
+                    <p id="beranda-sub" class="text-xs text-slate-600 mt-0.5">-</p>
                 </div>
-                <button type="button" onclick="bukaPanelAdmin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
-                    Masuk ke Panel Admin
-                </button>
+
+                <!-- Menu khusus Pengguna -->
+                <div id="menu-beranda-pengguna" class="hidden space-y-3">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
+                        <p class="font-bold">Ketentuan Presensi Terarisen:</p>
+                        <p>• <strong>Absen Datang &amp; Pulang:</strong> Wajib di kawasan rumah sakit + deteksi wajah.</p>
+                        <p>• <strong>Sakit:</strong> Melewati validasi GPS dan kamera.</p>
+                        <p>• <strong>Alpha:</strong> Hanya mencatat nama, jurusan, dan waktu/tanggal.</p>
+                    </div>
+                    <button type="button" onclick="bukaMenuAbsen()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
+                        Menu Absen
+                    </button>
+                </div>
+
+                <!-- Menu khusus Admin -->
+                <div id="menu-beranda-admin" class="hidden space-y-3">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1">
+                        <p class="font-bold">Menu Pengelolaan Admin:</p>
+                        <p>• Lihat rekap presensi dari Google Sheet &amp; filter per nama, jenis absen, atau tanggal.</p>
+                        <p>• Aktifkan/nonaktifkan atau hapus akun pengguna terdaftar.</p>
+                    </div>
+                    <button type="button" onclick="bukaPanelAdmin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
+                        Masuk ke Panel Admin
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -253,7 +264,7 @@
             </div>
 
             <button type="button" onclick="kembaliKeForm()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition duration-200 cursor-pointer shadow-md">
-                Selesai / Absen Lagi
+                Selesai
             </button>
         </div>
 
@@ -319,7 +330,7 @@
             lng: 104.4997507
         };
         const RADIUS_KAWASAN_METER = 250;
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9B-1OP1UdRvKjxIr-M6bk-hiEWfv1CuKvhAF5FBxNyCzv4e_ozmXJN_fOt0uDSy9FKg/exec  ";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLs1eXsycSg-8qToBZTzsezoumA_wIOwVZcTHw9TPkgXyEVDIA3p6KdfpVth0EZWqV-w/exec";
 
         let akunAktif = null;
         let dataRekapCache = [];
@@ -330,6 +341,7 @@
         let statusLokasiTeks = "";
         let sedangMengirim = false;
         let kameraSudahAktif = false;
+        let jenisAbsenTerakhir = "";
 
         const videoEl = document.getElementById('kamera');
         const canvasEl = document.getElementById('kanvas');
@@ -342,6 +354,9 @@
         const pesanHasilEl = document.getElementById('pesan-hasil');
         const halamanAuthEl = document.getElementById('halaman-auth');
         const halamanBerandaEl = document.getElementById('halaman-beranda');
+        const berandaKosongAbsenEl = document.getElementById('beranda-kosong-absen');
+        const teksPesanSelesaiEl = document.getElementById('teks-pesan-selesai');
+        const kontenBerandaUtamaEl = document.getElementById('konten-beranda-utama');
         const halamanFormEl = document.getElementById('halaman-form');
         const halamanRingkasanEl = document.getElementById('halaman-ringkasan');
         const halamanAdminEl = document.getElementById('halaman-admin');
@@ -478,12 +493,30 @@
             halamanAdminEl.classList.add('hidden');
         }
 
-        function bukaBeranda() {
+        function getPesanSetelahAbsen(jenis) {
+            if (jenis === "Absen Datang") {
+                return "Terima kasih sudah absen datang, jangan lupa absen pulang ya.";
+            }
+            if (jenis === "Absen Pulang") {
+                return "Terima kasih telah absen pulang, hati-hati semoga sampai tujuan dengan selamat.";
+            }
+            return "Terima kasih sudah absen, data kehadiran kamu sudah tercatat.";
+        }
+
+        function bukaBeranda(modeKosong = false) {
             if (!akunAktif) return;
             sembunyikanSemuaHalaman();
             document.getElementById('bar-sesi').classList.remove('hidden');
             document.getElementById('info-akun-aktif').innerText = `${akunAktif.nama} (${akunAktif.role})`;
             halamanBerandaEl.classList.remove('hidden');
+
+            berandaKosongAbsenEl.classList.toggle('hidden', !modeKosong);
+            kontenBerandaUtamaEl.classList.toggle('hidden', modeKosong);
+
+            if (modeKosong) {
+                teksPesanSelesaiEl.innerText = getPesanSetelahAbsen(jenisAbsenTerakhir);
+                return;
+            }
 
             const isAdmin = akunAktif.role === "Admin";
             document.getElementById('beranda-badge').innerText = isAdmin ? "Beranda Admin" : "Beranda Pengguna";
@@ -520,6 +553,7 @@
 
         function logoutAkun() {
             akunAktif = null;
+            jenisAbsenTerakhir = "";
             localStorage.removeItem("terarisen_sesi");
             document.getElementById('bar-sesi').classList.add('hidden');
             sembunyikanSemuaHalaman();
@@ -937,6 +971,8 @@
                     });
                 }
 
+                jenisAbsenTerakhir = jenisAbsen;
+
                 const wadahFotoEl = document.getElementById('wadah-foto-ringkasan');
                 const barisKoordinatEl = document.getElementById('baris-koordinat');
                 const barisJarakEl = document.getElementById('baris-jarak');
@@ -1004,7 +1040,7 @@
         }
 
         function kembaliKeForm() {
-            bukaMenuAbsen();
+            bukaBeranda(true);
         }
 
         window.onload = () => {
