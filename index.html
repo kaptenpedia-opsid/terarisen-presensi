@@ -399,7 +399,7 @@
         async function prosesDaftar() {
             const nama = document.getElementById('daftar-nama').value.trim();
             const jurusan = document.getElementById('daftar-jurusan').value;
-            const username = document.getElementById('daftar-username').value.trim();
+            const username = document.getElementById('daftar-username').value.trim().toLowerCase();
             const password = document.getElementById('daftar-password').value.trim();
             const btn = document.getElementById('btn-daftar');
 
@@ -417,16 +417,16 @@
                     body: JSON.stringify({ action: "register", nama, jurusan, username, password })
                 });
                 const hasil = await res.json();
-                if (hasil.status === "sukses") {
+                if (hasil && hasil.status === "sukses") {
                     document.getElementById('daftar-nama').value = "";
                     document.getElementById('daftar-jurusan').value = "";
                     document.getElementById('daftar-username').value = "";
                     document.getElementById('daftar-password').value = "";
                     gantiModeAuth('login');
-                    document.getElementById('login-username').value = username.toLowerCase();
+                    document.getElementById('login-username').value = username;
                     tampilkanPesanAuth(hasil.pesan || "Pendaftaran berhasil! Silakan login.", true);
                 } else {
-                    tampilkanPesanAuth(hasil.pesan || "Gagal mendaftar.");
+                    tampilkanPesanAuth((hasil && hasil.pesan) || "Gagal mendaftar.");
                 }
             } catch {
                 tampilkanPesanAuth("Gagal terhubung ke server. Cek URL Apps Script & koneksi internet.");
@@ -437,7 +437,7 @@
         }
 
         async function prosesLogin() {
-            const username = document.getElementById('login-username').value.trim();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value.trim();
             const btn = document.getElementById('btn-login');
 
@@ -458,7 +458,7 @@
                 });
                 const hasilAdmin = await resAdmin.json();
 
-                if (hasilAdmin.status === "sukses" && hasilAdmin.user) {
+                if (hasilAdmin && hasilAdmin.status === "sukses" && hasilAdmin.user) {
                     hasil = hasilAdmin;
                 } else {
                     const resUser = await fetch(SCRIPT_URL, {
