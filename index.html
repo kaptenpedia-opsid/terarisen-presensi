@@ -48,16 +48,8 @@
                 </button>
             </div>
 
-            <!-- FORM LOGIN -->
+            <!-- FORM LOGIN (TANPA PILIH PERAN) -->
             <div id="form-login" class="space-y-3.5">
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Pilih Peran</label>
-                    <select id="login-role" onchange="saatRoleLoginBerubah()" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="Pengguna">Pengguna (Siswa PKL)</option>
-                        <option value="Admin">Admin</option>
-                    </select>
-                </div>
-
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
                     <input id="login-username" type="text" placeholder="Masukkan username" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -67,10 +59,6 @@
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Password / PIN</label>
                     <input id="login-password" type="password" placeholder="Masukkan password atau PIN" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
-
-                <p id="petunjuk-admin" class="hidden text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl p-2.5">
-                    Akun khusus Admin: username <strong>admin</strong>, password <strong>admin123</strong>.
-                </p>
 
                 <button type="button" id="btn-login" onclick="prosesLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition cursor-pointer shadow-md">
                     Masuk
@@ -85,7 +73,7 @@
 
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-                    <input id="daftar-nama" type="text" placeholder="Contoh: Muhammad Faishal" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input id="daftar-nama" type="text" placeholder="Masukkan nama lengkap" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
                 <div>
@@ -99,7 +87,7 @@
 
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
-                    <input id="daftar-username" type="text" placeholder="Buat username (contoh: faishal01)" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input id="daftar-username" type="text" placeholder="Buat username" class="w-full border border-slate-300 rounded-xl p-3 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
                 <div>
@@ -127,7 +115,7 @@
             <div id="menu-beranda-pengguna" class="hidden space-y-3">
                 <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
                     <p class="font-bold">Ketentuan Presensi Terarisen:</p>
-                    <p>• <strong>Absen Datang & Pulang:</strong> Wajib di area Ruang IT Lt. 3 Gedung Utama (Kanan) + deteksi wajah.</p>
+                    <p>• <strong>Absen Datang &amp; Pulang:</strong> Wajib di kawasan rumah sakit + deteksi wajah.</p>
                     <p>• <strong>Sakit:</strong> Melewati validasi GPS dan kamera.</p>
                     <p>• <strong>Alpha:</strong> Hanya mencatat nama, jurusan, dan waktu/tanggal.</p>
                 </div>
@@ -140,7 +128,7 @@
             <div id="menu-beranda-admin" class="hidden space-y-3">
                 <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1">
                     <p class="font-bold">Menu Pengelolaan Admin:</p>
-                    <p>• Lihat rekap presensi dari Google Sheet & filter per nama, jenis absen, atau tanggal.</p>
+                    <p>• Lihat rekap presensi dari Google Sheet &amp; filter per nama, jenis absen, atau tanggal.</p>
                     <p>• Aktifkan/nonaktifkan atau hapus akun pengguna terdaftar.</p>
                 </div>
                 <button type="button" onclick="bukaPanelAdmin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition cursor-pointer shadow-md text-base">
@@ -300,7 +288,7 @@
                     </select>
                 </div>
 
-                <input id="filter-tanggal-admin" type="text" oninput="renderRekapAdmin()" placeholder="Filter tanggal/waktu (contoh: 2/12/2026 atau 14:30)..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input id="filter-tanggal-admin" type="text" oninput="renderRekapAdmin()" placeholder="Filter tanggal/waktu..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
 
                 <div id="status-admin-rekap" class="text-xs text-slate-500 font-medium">Memuat data rekap...</div>
                 <div id="daftar-rekap-admin" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
@@ -323,16 +311,15 @@
 
     <script>
         // ==========================================
-        // PENGATURAN KAWASAN RUANG IT LT. 3 GEDUNG UTAMA
-        // (Bagian kanan jika menghadap dari depan RS)
+        // PENGATURAN KAWASAN RUMAH SAKIT
         // ==========================================
-        const NAMA_KAWASAN = "Ruang IT Lt. 3 Gedung Utama (Kanan)";
+        const NAMA_KAWASAN = "Kawasan Rumah Sakit";
         const LOKASI_RS = {
             lat: 0.9240433,
             lng: 104.4997507
         };
-        const RADIUS_KAWASAN_METER = 10;
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyZ9LFHGLY8x2WoT3sRbm5wMHmJTe25GmntzKNSN-l2rt7E_LR8-D8lJPD5KtsVV9Zsbw/exec";
+        const RADIUS_KAWASAN_METER = 250;
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9B-1OP1UdRvKjxIr-M6bk-hiEWfv1CuKvhAF5FBxNyCzv4e_ozmXJN_fOt0uDSy9FKg/exec  ";
 
         let akunAktif = null;
         let dataRekapCache = [];
@@ -385,11 +372,6 @@
             }
         }
 
-        function saatRoleLoginBerubah() {
-            const role = document.getElementById('login-role').value;
-            document.getElementById('petunjuk-admin').classList.toggle('hidden', role !== 'Admin');
-        }
-
         function tampilkanPesanAuth(teks, sukses = false) {
             const el = document.getElementById('pesan-auth');
             el.innerText = teks;
@@ -426,8 +408,6 @@
                     document.getElementById('daftar-username').value = "";
                     document.getElementById('daftar-password').value = "";
                     gantiModeAuth('login');
-                    document.getElementById('login-role').value = "Pengguna";
-                    saatRoleLoginBerubah();
                     document.getElementById('login-username').value = username.toLowerCase();
                     tampilkanPesanAuth(hasil.pesan || "Pendaftaran berhasil! Silakan login.", true);
                 } else {
@@ -442,7 +422,6 @@
         }
 
         async function prosesLogin() {
-            const role = document.getElementById('login-role').value;
             const username = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value.trim();
             const btn = document.getElementById('btn-login');
@@ -455,18 +434,32 @@
             btn.disabled = true;
             btn.innerText = "Memeriksa akun...";
             try {
-                const res = await fetch(SCRIPT_URL, {
+                let hasil = null;
+
+                const resAdmin = await fetch(SCRIPT_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "login", role, username, password })
+                    body: JSON.stringify({ action: "login", role: "Admin", username, password })
                 });
-                const hasil = await res.json();
-                if (hasil.status === "sukses" && hasil.user) {
+                const hasilAdmin = await resAdmin.json();
+
+                if (hasilAdmin.status === "sukses" && hasilAdmin.user) {
+                    hasil = hasilAdmin;
+                } else {
+                    const resUser = await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ action: "login", role: "Pengguna", username, password })
+                    });
+                    hasil = await resUser.json();
+                }
+
+                if (hasil && hasil.status === "sukses" && hasil.user) {
                     akunAktif = hasil.user;
                     localStorage.setItem("terarisen_sesi", JSON.stringify(akunAktif));
                     bukaBeranda();
                 } else {
-                    tampilkanPesanAuth(hasil.pesan || "Login gagal.");
+                    tampilkanPesanAuth((hasil && hasil.pesan) || "Username atau password/PIN salah.");
                 }
             } catch {
                 tampilkanPesanAuth("Gagal terhubung ke server. Cek URL Apps Script & koneksi internet.");
@@ -711,7 +704,7 @@
             const statusGps = document.getElementById('status-gps');
             const detailJarak = document.getElementById('detail-jarak');
 
-            statusGps.innerText = "Mendeteksi GPS ruangan...";
+            statusGps.innerText = "Mendeteksi GPS kawasan...";
             statusGps.className = "text-sm font-semibold text-amber-600 mt-0.5";
             detailJarak.innerText = "";
 
@@ -734,19 +727,19 @@
 
                     if (jarakSiswa <= RADIUS_KAWASAN_METER) {
                         lokasiValid = true;
-                        statusLokasiTeks = `Dalam ${NAMA_KAWASAN}`;
+                        statusLokasiTeks = `Dalam ${NAMA_KAWASAN} (≤ ${RADIUS_KAWASAN_METER}m)`;
                         statusGps.innerText = `✅ Di ${NAMA_KAWASAN}`;
                         statusGps.className = "text-sm font-bold text-emerald-600 mt-0.5";
                         kotakGpsEl.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between";
                     } else {
                         lokasiValid = false;
-                        statusLokasiTeks = `Di Luar ${NAMA_KAWASAN}`;
+                        statusLokasiTeks = `Di Luar ${NAMA_KAWASAN} (> ${RADIUS_KAWASAN_METER}m)`;
                         statusGps.innerText = `❌ Di Luar ${NAMA_KAWASAN}`;
                         statusGps.className = "text-sm font-bold text-red-600 mt-0.5";
                         kotakGpsEl.className = "bg-red-50 border border-red-200 rounded-xl p-3.5 flex items-center justify-between";
                     }
 
-                    detailJarak.innerText = `Jarak dari titik pusat: ${jarakSiswa}m (Batas area: ${RADIUS_KAWASAN_METER}m, Akurasi: ±${akurasi}m)`;
+                    detailJarak.innerText = `Jarak dari titik pusat: ${jarakSiswa}m (Batas maksimal: ${RADIUS_KAWASAN_METER}m, Akurasi: ±${akurasi}m)`;
                     perbaruiStatusTombol();
                 },
                 () => {
@@ -873,7 +866,7 @@
                 btnAbsenEl.className = "w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl transition duration-200 cursor-not-allowed";
 
                 if (!jenisTerpilih) btnAbsenEl.innerText = "Pilih Jenis Absen Terlebih Dahulu";
-                else if (!lokasiValid) btnAbsenEl.innerText = "Di Luar Ruang IT Lt. 3 Gedung Utama";
+                else if (!lokasiValid) btnAbsenEl.innerText = `Di Luar ${NAMA_KAWASAN} (> ${RADIUS_KAWASAN_METER}m)`;
                 else if (!wajahValid) btnAbsenEl.innerText = "Pastikan Wajah Terdeteksi di Kamera";
             }
         }
