@@ -13,5 +13,7 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "description": "aplikasi absensi untuk anak PKL di RSUD RAT  bagian IT",
+  "id": "absensi IT"
 }
