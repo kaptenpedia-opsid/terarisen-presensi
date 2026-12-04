@@ -365,6 +365,53 @@
         const opsiTanggal = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         document.getElementById('tanggal-sekarang').innerText = new Date().toLocaleDateString('id-ID', opsiTanggal);
 
+        // Helper komunikasi aman ke Apps Script
+        async function kirimKeServer(payloadObj) {
+            if (!navigator.onLine) {
+                throw new Error("Koneksi jaringan tidak terhubung (offline).");
+            }
+            if (!SCRIPT_URL || SCRIPT_URL.indexOf("GANTI_DENGAN_") !== -1 || !SCRIPT_URL.startsWith("https://script.google.com/")) {
+                throw new Error("URL Apps Script belum diatur dengan benar.");
+            }
+
+            const res = await fetch(SCRIPT_URL, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payloadObj)
+            });
+
+            const teks = await res.text();
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${teks.slice(0, 120)}`);
+            }
+
+            try {
+                return JSON.parse(teks);
+            } catch {
+                throw new Error("Apps Script tidak terhubung atau mengembalikan respons non-JSON. Pastikan akses Web App disetel ke 'Anyone'.");
+            }
+        }
+
+        async function ambilDariServer(queryAction) {
+            if (!navigator.onLine) {
+                throw new Error("Koneksi jaringan tidak terhubung (offline).");
+            }
+            const res = await fetch(`${SCRIPT_URL}?action=${encodeURIComponent(queryAction)}`, {
+                method: "GET",
+                redirect: "follow"
+            });
+            const teks = await res.text();
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            try {
+                return JSON.parse(teks);
+            } catch {
+                throw new Error("Apps Script tidak terhubung atau mengembalikan respons non-JSON.");
+            }
+        }
+
         // 2. Navigasi Login / Daftar & Sesi
         function gantiModeAuth(mode) {
             const tabLogin = document.getElementById('tab-login');
@@ -411,12 +458,7 @@
             btn.disabled = true;
             btn.innerText = "Mendaftarkan akun...";
             try {
-                const res = await fetch(SCRIPT_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "register", nama, jurusan, username, password })
-                });
-                const hasil = await res.json();
+                const hasil = await kirimKeServer({ action: "register", nama, jurusan, username, password });
                 if (hasil && hasil.status === "sukses") {
                     document.getElementById('daftar-nama').value = "";
                     document.getElementById('daftar-jurusan').value = "";
@@ -428,8 +470,8 @@
                 } else {
                     tampilkanPesanAuth((hasil && hasil.pesan) || "Gagal mendaftar.");
                 }
-            } catch {
-                tampilkanPesanAuth("Gagal terhubung ke server. Cek URL Apps Script & koneksi internet.");
+            } catch (err) {
+                tampilkanPesanAuth(`App Script tidak terhubung / koneksi bermasalah: ${err.message}`);
             } finally {
                 btn.disabled = false;
                 btn.innerText = "Daftar Akun Pengguna";
@@ -451,22 +493,11 @@
             try {
                 let hasil = null;
 
-                const resAdmin = await fetch(SCRIPT_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "login", role: "Admin", username, password })
-                });
-                const hasilAdmin = await resAdmin.json();
-
+                const hasilAdmin = await kirimKeServer({ action: "login", role: "Admin", username, password });
                 if (hasilAdmin && hasilAdmin.status === "sukses" && hasilAdmin.user) {
                     hasil = hasilAdmin;
                 } else {
-                    const resUser = await fetch(SCRIPT_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({ action: "login", role: "Pengguna", username, password })
-                    });
-                    hasil = await resUser.json();
+                    hasil = await kirimKeServer({ action: "login", role: "Pengguna", username, password });
                 }
 
                 if (hasil && hasil.status === "sukses" && hasil.user) {
@@ -476,8 +507,8 @@
                 } else {
                     tampilkanPesanAuth((hasil && hasil.pesan) || "Username atau password/PIN salah.");
                 }
-            } catch {
-                tampilkanPesanAuth("Gagal terhubung ke server. Cek URL Apps Script & koneksi internet.");
+            } catch (err) {
+                tampilkanPesanAuth(`App Script tidak terhubung / koneksi jaringan bermasalah: ${err.message}`);
             } finally {
                 btn.disabled = false;
                 btn.innerText = "Masuk";
@@ -588,16 +619,15 @@
             const statusEl = document.getElementById('status-admin-rekap');
             statusEl.innerText = "Memuat data rekap...";
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=getRekap`);
-                const hasil = await res.json();
+                const hasil = await ambilDariServer("getRekap");
                 if (hasil.status === "sukses") {
                     dataRekapCache = hasil.data || [];
                     renderRekapAdmin();
                 } else {
                     statusEl.innerText = hasil.pesan || "Gagal memuat data rekap.";
                 }
-            } catch {
-                statusEl.innerText = "Gagal mengambil data rekap dari server.";
+            } catch (err) {
+                statusEl.innerText = "Gagal mengambil data rekap: " + err.message;
             }
         }
 
@@ -640,8 +670,7 @@
             const wadahEl = document.getElementById('daftar-users-admin');
             statusEl.innerText = "Memuat daftar pengguna...";
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=getUsers`);
-                const hasil = await res.json();
+                const hasil = await ambilDariServer("getUsers");
                 if (hasil.status === "sukses") {
                     const users = hasil.users || [];
                     statusEl.innerText = `Total akun pengguna terdaftar: ${users.length}`;
@@ -669,18 +698,14 @@
                 } else {
                     statusEl.innerText = hasil.pesan || "Gagal memuat daftar pengguna.";
                 }
-            } catch {
-                statusEl.innerText = "Gagal terhubung ke server.";
+            } catch (err) {
+                statusEl.innerText = "Gagal terhubung ke server: " + err.message;
             }
         }
 
         async function ubahStatusUser(rowIndex, statusBaru) {
             try {
-                await fetch(SCRIPT_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "updateUserStatus", rowIndex, status: statusBaru })
-                });
+                await kirimKeServer({ action: "updateUserStatus", rowIndex, status: statusBaru });
                 muatDaftarPengguna();
             } catch {
                 alert("Gagal mengubah status akun.");
@@ -690,11 +715,7 @@
         async function hapusUser(rowIndex) {
             if (!confirm("Hapus akun pengguna ini?")) return;
             try {
-                await fetch(SCRIPT_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "deleteUser", rowIndex })
-                });
+                await kirimKeServer({ action: "deleteUser", rowIndex });
                 muatDaftarPengguna();
             } catch {
                 alert("Gagal menghapus akun.");
@@ -941,7 +962,7 @@
 
             try {
                 let linkFotoDrive = "-";
-                const payload = JSON.stringify({
+                const hasilJson = await kirimKeServer({
                     action: "presensi",
                     nama: namaSiswa,
                     jurusan: jurusanSiswa,
@@ -952,23 +973,8 @@
                     foto: fotoBase64
                 });
 
-                try {
-                    const res = await fetch(SCRIPT_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: payload
-                    });
-                    if (res.ok) {
-                        const hasilJson = await res.json();
-                        if (hasilJson.linkFoto) linkFotoDrive = hasilJson.linkFoto;
-                    }
-                } catch {
-                    await fetch(SCRIPT_URL, {
-                        method: "POST",
-                        mode: "no-cors",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: payload
-                    });
+                if (hasilJson && hasilJson.status === "sukses" && hasilJson.linkFoto) {
+                    linkFotoDrive = hasilJson.linkFoto;
                 }
 
                 jenisAbsenTerakhir = jenisAbsen;
@@ -1029,8 +1035,8 @@
 
                 document.getElementById('jenis-absen').value = "";
                 saatJenisAbsenBerubah();
-            } catch {
-                pesanHasilEl.innerText = "❌ Gagal mengirim data. Cek koneksi internet.";
+            } catch (err) {
+                pesanHasilEl.innerText = "❌ Gagal mengirim data: " + err.message;
                 pesanHasilEl.className = "text-center text-sm font-semibold p-3 rounded-xl bg-red-100 text-red-700";
                 pesanHasilEl.classList.remove('hidden');
             } finally {
