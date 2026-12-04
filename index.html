@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Terarisen - Presensi PKL RSUP Raja Ahmad Tabib</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="512x512" href="./launchericon-512x512.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="./launchericon-512x512.png">
     <meta name="theme-color" content="#2563eb">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -186,7 +184,7 @@
             </div>
 
             <!-- Area Kamera Selfie -->
-            <div id="kotak-kamera" class="relative bg-slate-900 rounded-xl overflow-hidden aspect-[4/3] flex items-center justify-center">
+            <div id="kotak-kamera" class="relative bg-slate-900 rounded-xl overflow-hidden aspect-[9/16] max-w-[270px] mx-auto w-full flex items-center justify-center">
                 <video id="kamera" autoplay playsinline muted class="w-full h-full object-cover"></video>
                 <canvas id="kanvas" class="hidden"></canvas>
                 
@@ -224,7 +222,7 @@
 
             <!-- Preview Foto Selfie (hanya tampil jika ada foto) -->
             <div id="wadah-foto-ringkasan" class="flex justify-center">
-                <img id="ringkasan-foto" src="" alt="Foto Selfie Presensi" class="w-40 h-32 object-cover rounded-xl border border-slate-200 shadow-sm">
+                <img id="ringkasan-foto" src="" alt="Foto Selfie Presensi" class="w-36 aspect-[9/16] object-cover rounded-xl border border-slate-200 shadow-sm">
             </div>
 
             <!-- Keterangan Detail Presensi -->
@@ -332,7 +330,7 @@
             lng: 104.4997507
         };
         const RADIUS_KAWASAN_METER = 250;
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwq_oDBFCQFccM5FXCHT6kWfYwL2yO4g_FN9HQmudVGwL4Q2dwEARQ9i1DJfhSDvTlj/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxr-yj6CUSTPMhQ45YGXxW5hSi3CJakb8eb-JPlbZND5hf-PLSPlDqPG0dfgGdWFRI/exec";
 
         let akunAktif = null;
         let dataRekapCache = [];
