@@ -3,7 +3,7 @@
   "short_name": "TERARISEN",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#f1f5f9",
   "theme_color": "#2563eb",
   "icons": [
@@ -15,5 +15,11 @@
     }
   ],
   "description": "aplikasi absensi untuk anak PKL di RSUD RAT  bagian IT",
-  "id": "absensi IT"
+  "id": "absensi IT",
+  "orientation": "portrait",
+  "display_override": [
+    "minimal-ui",
+    "fullscreen",
+    "window-controls-overlay"
+  ]
 }
